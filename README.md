@@ -34,7 +34,7 @@ The interface is in Spanish.
 ### Supported hardware
 | Device | USB ID | Status |
 |---|---|---|
-| Redragon M908 Impact | `04d9:fc4d` | The frames match a capture of the official software byte for byte. **Not yet tested on a real mouse** |
+| Redragon M908 Impact | `04d9:fc4d` | The frames match a capture of the official software, and what mouse_m908 sends for its example configuration, byte for byte. **Not yet tested on a real mouse** |
 | Evision 60 % keyboard (sold under several brands) | `320f:5000` | Reading tested on a real keyboard. **Writing not yet tested** |
 
 The app does not remap keyboard keys: another project warns that doing it on this family can damage the keyboard for good.
@@ -58,7 +58,7 @@ ctest --test-dir build --output-on-failure
 
 ### Credits
 The protocols were worked out by others:
-- [mouse_m908](https://github.com/dokutan/mouse_m908): the M908 protocol and the capture used in the tests (GPL-3.0).
+- [mouse_m908](https://github.com/dokutan/mouse_m908): the M908 protocol and the data used in the tests (GPL-3.0).
 - [OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB) and [rgb_keyboard](https://github.com/dokutan/rgb_keyboard): the Evision keyboard protocol.
 
 Not affiliated with Redragon or Evision. License: [GPL-3.0](LICENSE).
@@ -85,7 +85,7 @@ Not affiliated with Redragon or Evision. License: [GPL-3.0](LICENSE).
 ### Dispositivos
 | Dispositivo | USB | Estado |
 |---|---|---|
-| Redragon M908 Impact | `04d9:fc4d` | Manda lo mismo que el programa oficial, byte por byte, según una captura. **Falta probarlo con un mouse real** |
+| Redragon M908 Impact | `04d9:fc4d` | Manda lo mismo, byte por byte, que una captura del programa oficial y que mouse_m908 con su configuración de ejemplo. **Falta probarlo con un mouse real** |
 | Teclado Evision de 60 % (se vende con varias marcas) | `320f:5000` | Lectura probada con un teclado real. **Falta probar la escritura** |
 
 No reasigna las teclas del teclado: otro proyecto avisa que hacerlo en esta familia puede dañarlo para siempre.
@@ -99,6 +99,6 @@ cd packaging && makepkg -si
 El paquete trae una regla de udev que le da a quien tiene la sesión abierta acceso solo a la interfaz de configuración de estos dispositivos, no a las que llevan lo que se escribe.
 
 ### Créditos
-Los protocolos los descifraron otros: [mouse_m908](https://github.com/dokutan/mouse_m908) (el del M908 y la captura de las pruebas, GPL-3.0), [OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB) y [rgb_keyboard](https://github.com/dokutan/rgb_keyboard) (el del teclado).
+Los protocolos los descifraron otros: [mouse_m908](https://github.com/dokutan/mouse_m908) (el del M908 y los datos de las pruebas, GPL-3.0), [OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB) y [rgb_keyboard](https://github.com/dokutan/rgb_keyboard) (el del teclado).
 
 Sin relación con Redragon ni Evision. Licencia: [GPL-3.0](LICENSE).

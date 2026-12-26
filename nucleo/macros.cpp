@@ -83,7 +83,7 @@ QString describirPaso(const Paso &p)
     case Paso::TeclaArriba: return QStringLiteral("Soltar %1").arg(nombreTecla(quint8(p.a)));
     case Paso::BotonAbajo: return QStringLiteral("Apretar %1").arg(nombreBoton(p.a));
     case Paso::BotonArriba: return QStringLiteral("Soltar %1").arg(nombreBoton(p.a));
-    case Paso::Espera: return QStringLiteral("Esperar %1").arg(p.a);
+    case Paso::Espera: return QStringLiteral("Esperar %1 ms").arg(p.a * MS_ESPERA);
     case Paso::Mover: {
         QStringList partes;
         if (p.a)

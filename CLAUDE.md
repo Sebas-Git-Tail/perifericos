@@ -16,15 +16,17 @@ build/escritorio/perifericos --simular
 - **Los dispositivos reales no se escriben para probar**, salvo que Sebastián lo pida, y con la copia de su
   configuración ya guardada (`--leer-mouse`, `--leer-teclado`). Para todo lo demás, `--simular`.
 - **No reasignar las teclas del teclado.** El manual de rgb_keyboard avisa que puede dañarlo para siempre.
-- Las tramas del mouse se comparan byte por byte con la captura del programa oficial (`tests/datos/m908-fabrica.txt`).
-  Si esa prueba falla, está mal el código, no la captura.
+- Las tramas del mouse se comparan byte por byte con la captura del programa oficial (`tests/datos/m908-fabrica.txt`) y
+  con lo que manda mouse_m908 para su configuración de ejemplo (`m908-ejemplo*.txt`). Si esas pruebas fallan, está mal
+  el código, no los datos.
 - Las pruebas usan su propia carpeta temporal (`XDG_DATA_HOME`): corren a la vez y no tienen que tocar las copias reales.
 - `comun/` (comun-qt) viene por `git subtree`: **no se edita acá**. Se cambia en `../comun-qt`.
 - El `.qrc` de la app no se puede llamar `iconos.qrc`: choca con el de `comun/` y desaparecen los iconos comunes.
 - La versión está en `CMakeLists.txt` y en `packaging/PKGBUILD`, y tienen que coincidir.
 
 ## Lo que no se sabe del hardware
-- La unidad de la espera en las macros (1 a 255): no decir milisegundos.
+- La espera de las macros va en unidades de 10 ms según los ejemplos de mouse_m908 (`MS_ESPERA`); no se midió. La del
+  disparo no está documentada: no decir milisegundos ahí.
 - La velocidad de la rueda no se puede leer. Al aplicar se manda la última guardada en los ajustes de la app.
 - La velocidad de la luz del mouse está en el byte 12 del bloque; mouse_m908 lee el 13.
 - El teclado corta el modo directo (vista previa) si pasan unos 200 ms sin datos. Otro programa que use ese modo a la

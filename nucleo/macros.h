@@ -9,11 +9,12 @@ namespace m908 {
 
 constexpr int BYTES_MACRO = 200;
 constexpr int PASOS_MACRO = BYTES_MACRO / 3;
+constexpr int MS_ESPERA = 10;          // según los ejemplos de mouse_m908 («time in 10ms»); sin medir en el mouse
 
 struct Paso
 {
     enum Tipo { TeclaAbajo, TeclaArriba, BotonAbajo, BotonArriba, Espera, Mover, Repetir, Desconocido };
-    Tipo tipo = Espera;
+    Tipo tipo = Espera;        // Espera: «a» va de 1 a 255, en unidades de MS_ESPERA
     int a = 0;      // tecla HID · botón (1 izq, 2 der, 4 medio, 8 atrás, 16 adelante) · espera 1-255 · mover x · repeticiones
     int b = 0;      // mover y (positivo = abajo)
     int crudo = 0;  // solo Desconocido: los 3 bytes, para no perderlos

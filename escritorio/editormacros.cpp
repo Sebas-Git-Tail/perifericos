@@ -59,8 +59,10 @@ EditorMacros::EditorMacros(QWidget *parent)
     captura_->ponerContinua(true);
     captura_->setPlaceholderText(QStringLiteral("Grabando: apretá las teclas acá"));
     grabacion_->hide();
-    espera_->setRange(0, 255);
-    espera_->setToolTip(QStringLiteral("Lo que se agrega entre un paso y otro al grabar (0 = nada). El mouse no dice en qué unidad está."));
+    espera_->setRange(0, 255 * MS_ESPERA);
+    espera_->setSingleStep(MS_ESPERA);
+    espera_->setSuffix(QStringLiteral(" ms"));
+    espera_->setToolTip(QStringLiteral("Lo que se agrega entre un paso y otro al grabar, de a 10 ms (0 = nada)"));
 
     auto *menu = new QMenu(this);
     menu->addAction(QStringLiteral("Tocar una tecla…"), this, [this] {
@@ -82,9 +84,10 @@ EditorMacros::EditorMacros(QWidget *parent)
     });
     menu->addAction(QStringLiteral("Esperar…"), this, [this] {
         bool bien = false;
-        const int n = QInputDialog::getInt(this, QStringLiteral("Esperar"), QStringLiteral("Cuánto (1 a 255):"), 10, 1, 255, 1, &bien);
+        const int n = QInputDialog::getInt(this, QStringLiteral("Esperar"), QStringLiteral("Milisegundos, de a 10 (hasta 2550):"),
+                                           100, MS_ESPERA, 255 * MS_ESPERA, MS_ESPERA, &bien);
         if (bien)
-            insertar({{Paso::Espera, n}});
+            insertar({{Paso::Espera, qRound(n / double(MS_ESPERA))}});
     });
     menu->addAction(QStringLiteral("Mover el puntero…"), this, [this] {
         const int i = elegirDe(this, QStringLiteral("Mover el puntero"), QStringLiteral("Hacia:"),
@@ -131,8 +134,9 @@ EditorMacros::EditorMacros(QWidget *parent)
     connect(grabar_, &QPushButton::toggled, this, &EditorMacros::grabar);
     connect(captura_, &CapturaTecla::tecla, this, [this](quint8 hid, bool abajo) {
         QList<Paso> nuevos;
-        if (espera_->value() > 0 && !pasos_.isEmpty())
-            nuevos << Paso{Paso::Espera, espera_->value()};
+        const int espera = qRound(espera_->value() / double(MS_ESPERA));
+        if (espera > 0 && !pasos_.isEmpty())
+            nuevos << Paso{Paso::Espera, espera};
         nuevos << Paso{abajo ? Paso::TeclaAbajo : Paso::TeclaArriba, hid};
         insertar(nuevos);
     });

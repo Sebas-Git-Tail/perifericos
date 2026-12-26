@@ -69,6 +69,55 @@ private slots:
                                                                                      QString::fromLatin1(oficial.at(i).toHex(' ')))));
     }
 
+    void mandaLoMismoQueMouseM908()
+    {
+        // Se aplican sus tramas a un mouse de mentira, se lee la configuración y se vuelve a armar con lo propio
+        const QList<QByteArray> suyas = captura(QStringLiteral("m908-ejemplo.txt"));
+        MouseSimulado canal;
+        for (const QByteArray &t : suyas)
+            QVERIFY(canal.ponerFeature(t));
+        Mouse mouse(canal);
+        Config c = Config::deFabrica();
+        QVERIFY2(mouse.leer(c), qPrintable(mouse.error()));
+        QCOMPARE(c.perfilActivo, 2);
+        const Perfil &p = c.perfiles[0];
+        QCOMPARE(p.velocidadLuz, 1);            // «speed=1» en su archivo; al leer, mouse_m908 dice 2
+        QCOMPARE(p.color, QColor(0x50, 0xff, 0x00));
+        QCOMPARE(p.hz(), 500);
+        QVERIFY(!p.dpi[0].activo && p.dpi[1].activo && p.dpi[1].dpi() == 1000);
+        QCOMPARE(describir(p.botones[8]), QStringLiteral("Macro 1"));
+        QCOMPARE(describir(p.botones[13]), QStringLiteral("Disparo: A × 5"));
+        QCOMPARE(describir(p.botones[15]), QStringLiteral("Mayús + Super + 2"));
+
+        const QList<QByteArray> propias = tramasConfig(c) + tramasPerfilActivo(2);
+        QCOMPARE(propias.size(), suyas.size());
+        for (qsizetype i = 0; i < suyas.size(); ++i) {
+            // Única diferencia: mouse_m908 manda siempre el perfil 1 y lo cambia después; acá va directo el que está en uso
+            if (suyas.at(i).startsWith(QByteArray::fromHex("02f32c0002000000")) && i < tramasConfig(c).size()) {
+                QCOMPARE(int(propias.at(i).at(8)), 2);
+                QCOMPARE(int(suyas.at(i).at(8)), 0);
+                continue;
+            }
+            QVERIFY2(propias.at(i) == suyas.at(i), qPrintable(QStringLiteral("trama %1").arg(i)));
+        }
+    }
+
+    void macrosIgualesAMouseM908()
+    {
+        const QList<QByteArray> suyas = captura(QStringLiteral("m908-ejemplo-macros.txt"));
+        MouseSimulado canal;
+        for (const QByteArray &t : suyas)
+            QVERIFY(canal.ponerFeature(t));
+        QList<QByteArray> propias;
+        for (int i = 0; i < MACROS; ++i) {
+            const QList<Paso> pasos = decodificarMacro(canal.memoria.mid(0x478 + BYTES_MACRO * i, BYTES_MACRO));
+            QCOMPARE(pasos.size(), i < 3 ? 12 : 0);
+            propias += tramasMacro(i, codificarMacro(pasos));
+        }
+        QCOMPARE(propias, suyas);
+        QCOMPARE(describirPaso({Paso::Espera, 25}), QStringLiteral("Esperar 250 ms"));
+    }
+
     void leeLoQueEscribe()
     {
         MouseSimulado canal;
