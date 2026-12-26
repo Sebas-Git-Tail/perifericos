@@ -1,0 +1,16 @@
+find_package(Qt6 REQUIRED COMPONENTS Test)
+
+function(pf_prueba nombre biblioteca)
+    add_executable(${nombre} ${nombre}.cpp)
+    target_link_libraries(${nombre} PRIVATE ${biblioteca} Qt6::Test)
+    target_compile_definitions(${nombre} PRIVATE DATOS="${CMAKE_CURRENT_SOURCE_DIR}/datos")
+    add_test(NAME ${nombre} COMMAND ${nombre})
+    set_tests_properties(${nombre} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endfunction()
+
+pf_prueba(tst_mouse pfnucleo)
+pf_prueba(tst_teclado pfnucleo)
+pf_prueba(tst_respaldo pfnucleo)
+if(TARGET pfescritorio)
+    pf_prueba(tst_ventana pfescritorio)
+endif()
