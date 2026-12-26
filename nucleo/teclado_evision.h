@@ -73,7 +73,8 @@ public:
     // Manda solo lo que cambió respecto de «anterior» (los colores se graban en el teclado) y lo comprueba
     bool escribir(const Estado &estado, const Estado &anterior);
     // Muestra colores sin grabarlos. Si no llega nada en ~200 ms, el teclado vuelve solo a su efecto
-    bool mostrar(const QByteArray &colores);
+    // Con «yaMostrados» manda solo los paquetes que cambiaron (o uno cualquiera, para que no se corte)
+    bool mostrar(const QByteArray &colores, const QByteArray &yaMostrados = {});
     bool dejarDeMostrar();
     QString error() const { return error_; }
 

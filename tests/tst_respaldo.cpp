@@ -3,15 +3,18 @@
 #include <QDir>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QStandardPaths>
+#include <QTemporaryDir>
 #include <QtTest>
 
 class TstRespaldo : public QObject
 {
     Q_OBJECT
 
+private:
+    QTemporaryDir datos_;       // propia: las pruebas corren a la vez y no se tocan las copias de verdad
+
 private slots:
-    void initTestCase() { QStandardPaths::setTestModeEnabled(true); }
+    void initTestCase() { qputenv("XDG_DATA_HOME", datos_.path().toLocal8Bit()); }
 
     void mouseIdaYVuelta()
     {
@@ -64,7 +67,7 @@ private slots:
         QString error;
         const QString ruta = respaldo::guardarCopia(QStringLiteral("mouse"), respaldo::aJson(m908::Config::deFabrica()), &error);
         QVERIFY2(!ruta.isEmpty(), qPrintable(error));
-        QVERIFY(ruta.contains(QStringLiteral("qttest")));
+        QVERIFY(ruta.startsWith(datos_.path()));
         QFile archivo(ruta);
         QVERIFY(archivo.open(QIODevice::ReadOnly));
         m908::Config c;

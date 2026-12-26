@@ -1,0 +1,21 @@
+# Compila y corre todas las pruebas en un Arch Linux limpio (con dispositivos simulados).
+name: Compilar y probar
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  arch:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Dependencias
+        run: pacman -Syu --noconfirm --needed git cmake ninja gcc qt6-base qt6-svg
+      - uses: actions/checkout@v4
+      - name: Compilar
+        run: |
+          cmake -S . -B build -G Ninja
+          cmake --build build
+      - name: Pruebas
+        run: ctest --test-dir build --output-on-failure

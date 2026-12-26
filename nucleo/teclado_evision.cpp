@@ -195,11 +195,15 @@ bool Teclado::escribir(const Estado &estado, const Estado &anterior)
     return true;
 }
 
-bool Teclado::mostrar(const QByteArray &colores)
+bool Teclado::mostrar(const QByteArray &colores, const QByteArray &yaMostrados)
 {
-    for (int posicion = 0; posicion < BYTES_COLORES; posicion += PAQUETE)
-        if (pedir(MostrarColores, colores.mid(posicion, PAQUETE), PAQUETE, posicion).isEmpty())
+    const bool igual = colores == yaMostrados;
+    for (int posicion = 0; posicion < BYTES_COLORES; posicion += PAQUETE) {
+        const QByteArray trozo = colores.mid(posicion, PAQUETE);
+        const bool falta = igual ? posicion == 0 : trozo != yaMostrados.mid(posicion, PAQUETE);
+        if (falta && pedir(MostrarColores, trozo, PAQUETE, posicion).isEmpty())
             return false;
+    }
     return true;
 }
 
