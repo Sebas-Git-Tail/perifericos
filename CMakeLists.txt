@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(perifericos VERSION 0.1.1 LANGUAGES CXX)
+project(perifericos VERSION 0.2.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,6 +22,7 @@ add_library(pfnucleo STATIC
     nucleo/macros.h nucleo/macros.cpp
     nucleo/mouse_m908.h nucleo/mouse_m908.cpp
     nucleo/teclado_evision.h nucleo/teclado_evision.cpp
+    nucleo/auriculares.h nucleo/auriculares.cpp
     nucleo/simulado.h nucleo/simulado.cpp
     nucleo/respaldo.h nucleo/respaldo.cpp
 )

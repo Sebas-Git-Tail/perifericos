@@ -1,6 +1,7 @@
 #include "ventanaprincipal.h"
 
 #include "Tema.h"
+#include "paginaauriculares.h"
 #include "paginamouse.h"
 #include "paginateclado.h"
 #include "piezas.h"
@@ -14,21 +15,24 @@
 #include <QStackedWidget>
 #include <QVBoxLayout>
 
-VentanaPrincipal::VentanaPrincipal(Origen mouse, Origen teclado, QWidget *parent) : QWidget(parent)
+VentanaPrincipal::VentanaPrincipal(Origen mouse, Origen teclado, Audio *audio, QWidget *parent) : QWidget(parent)
 {
     setWindowTitle(QStringLiteral("Periféricos"));
     resize(1040, 700);
     mouse_ = new PaginaMouse(new ServicioMouse(std::move(mouse), this));
     teclado_ = new PaginaTeclado(new ServicioTeclado(std::move(teclado), this));
+    auriculares_ = new PaginaAuriculares(audio);
 
     menu_ = new QListWidget;
     menu_->setProperty("lateral", true);
     menu_->setIconSize(QSize(20, 20));
     agregarLateral(menu_, QStringLiteral("mouse"), QStringLiteral("Mouse"));
     agregarLateral(menu_, QStringLiteral("teclado"), QStringLiteral("Teclado"));
+    agregarLateral(menu_, QStringLiteral("auriculares"), QStringLiteral("Auriculares"));
     paginas_ = new QStackedWidget;
     paginas_->addWidget(mouse_);
     paginas_->addWidget(teclado_);
+    paginas_->addWidget(auriculares_);
     connect(menu_, &QListWidget::currentRowChanged, paginas_, &QStackedWidget::setCurrentIndex);
 
     auto *version = new QLabel(QStringLiteral("Versión " PERIFERICOS_VERSION));

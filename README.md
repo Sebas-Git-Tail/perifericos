@@ -1,12 +1,14 @@
 # Periféricos
 
-**A free Qt 6 app for Linux to configure the Redragon M908 mouse and the lights of Evision keyboards, without the Windows software.**
+**A free Qt 6 app for Linux to configure the Redragon M908 mouse, the lights of Evision keyboards and the Redragon H510-PRO headset, without the Windows software.**
 
 [English](#english) · [Español](#español)
 
 ![What each mouse button does](docs/captura-mouse.png)
 
 ![Painting the keyboard key by key](docs/captura-teclado.png)
+
+![Headset volume and microphone test](docs/captura-auriculares.png)
 
 *The screenshots use simulated devices.*
 
@@ -24,7 +26,13 @@
 - Effect, color, brightness, speed and direction.
 - One color per key, painted on a drawing of the keyboard, with a live preview that is not saved.
 
-**Both**
+**Headset (Redragon H510-PRO)**
+- Shows whether it is on cable, 2.4 GHz receiver or Bluetooth.
+- Volume, microphone gain, mute, and which device programs use by default.
+- Microphone test: level meter, and record 5 seconds to hear yourself. The recording stays in memory only.
+- Sidetone: hear yourself while you talk (through PipeWire, so with a small delay).
+
+**Mouse and keyboard**
 - Nothing is sent until you press *Aplicar* (Apply). After writing, the device is read back and compared.
 - The previous configuration is saved to `~/.local/share/perifericos/respaldos` before the first write of each session.
 - Export and import as JSON.
@@ -36,6 +44,7 @@ The interface is in Spanish.
 |---|---|---|
 | Redragon M908 Impact | `04d9:fc4d` | The frames match a capture of the official software, and what mouse_m908 sends for its example configuration, byte for byte. Reading and writing a macro tested on a real mouse; the rest of the writing, only against the captures |
 | Evision 60 % keyboard (sold under several brands) | `320f:5000` | Reading tested on a real keyboard. **Writing not yet tested** |
+| Redragon H510-PRO headset | `040b:0897` | Volume, gain and microphone test, through the system's sound server. Battery, lights and 7.1 are not available: the headset does not report them over USB and its private HID channel is undocumented |
 
 The app does not remap keyboard keys: another project warns that doing it on this family can damage the keyboard for good.
 
@@ -77,7 +86,13 @@ Not affiliated with Redragon or Evision. License: [GPL-3.0](LICENSE).
 - Efecto, color, brillo, velocidad y dirección.
 - Un color por tecla, pintando sobre el teclado dibujado, con vista previa en el teclado sin grabar.
 
-**Los dos**
+**Auriculares (Redragon H510-PRO)**
+- Muestra si están por cable, por el receptor de 2,4 GHz o por Bluetooth.
+- Volumen, ganancia del micrófono, silencio y qué dispositivo usan los programas.
+- Prueba del micrófono: medidor de nivel, y grabar 5 segundos para escucharte. La grabación queda solo en la memoria.
+- Escucharte mientras hablás (con PipeWire, así que con un pequeño retraso).
+
+**Mouse y teclado**
 - No se manda nada hasta tocar *Aplicar*. Después de escribir, se vuelve a leer y se compara.
 - Antes de la primera escritura de cada sesión se guarda la configuración anterior en `~/.local/share/perifericos/respaldos`.
 - Se exporta e importa en JSON.
@@ -87,6 +102,7 @@ Not affiliated with Redragon or Evision. License: [GPL-3.0](LICENSE).
 |---|---|---|
 | Redragon M908 Impact | `04d9:fc4d` | Manda lo mismo, byte por byte, que una captura del programa oficial y que mouse_m908 con su configuración de ejemplo. Con un mouse real se probó leer y guardar una macro; el resto de la escritura, solo contra las capturas |
 | Teclado Evision de 60 % (se vende con varias marcas) | `320f:5000` | Lectura probada con un teclado real. **Falta probar la escritura** |
+| Auriculares Redragon H510-PRO | `040b:0897` | Volumen, ganancia y prueba del micrófono, con el sonido del sistema. Sin batería, luces ni 7.1: no los informan por USB, y su canal HID propio no está documentado |
 
 No reasigna las teclas del teclado: otro proyecto avisa que hacerlo en esta familia puede dañarlo para siempre.
 

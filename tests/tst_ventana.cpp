@@ -1,5 +1,7 @@
 // La ventana entera con dispositivos de mentira: leer, cambiar, aplicar y descartar.
+#include "audio.h"
 #include "dialogoaccion.h"
+#include "paginaauriculares.h"
 #include "paginamouse.h"
 #include "paginateclado.h"
 #include "piezas.h"
@@ -27,7 +29,8 @@ private:
     {
         std::shared_ptr<MouseSimulado> mouse = std::make_shared<MouseSimulado>();
         std::shared_ptr<TecladoSimulado> teclado = std::make_shared<TecladoSimulado>();
-        VentanaPrincipal ventana{Origen::simulado(mouse), Origen::simulado(teclado)};
+        AudioSimulado *audio = new AudioSimulado;       // se lo queda la ventana
+        VentanaPrincipal ventana{Origen::simulado(mouse), Origen::simulado(teclado), audio};
         PaginaMouse *paginaMouse = ventana.findChild<PaginaMouse *>();
         PaginaTeclado *paginaTeclado = ventana.findChild<PaginaTeclado *>();
 
@@ -141,6 +144,40 @@ private slots:
         QVERIFY(a.teclado->mostrados.isEmpty());        // y se corta al aplicar
         QCOMPARE(a.teclado->escrituras, 1);             // un solo paquete de colores
         QVERIFY(a.teclado->colores != antes);
+    }
+
+    void manejaLosAuriculares()
+    {
+        Armada a;
+        a.ventana.irA(2);
+        auto *pagina = a.ventana.findChild<PaginaAuriculares *>();
+        auto *volumen = pagina->findChild<Deslizador *>(QStringLiteral("microfonoVolumen"));
+        auto *probar = pagina->findChild<QPushButton *>(QStringLiteral("probar"));
+        auto *escucharse = pagina->findChild<QCheckBox *>(QStringLiteral("escucharse"));
+        QCOMPARE(volumen->valor(), 100);
+        volumen->findChild<QSlider *>()->setValue(120);
+        QCOMPARE(a.audio->estado().microfono.volumen, 120);
+        a.audio->ponerVolumen(Audio::Microfono, 90);    // recién se movió: no salta por una respuesta atrasada
+        QCOMPARE(volumen->valor(), 120);
+        QTest::qWait(650);
+        a.audio->actualizar();
+        QCOMPARE(volumen->valor(), 90);
+        pagina->findChild<QPushButton *>(QStringLiteral("salidaSilencio"))->click();
+        QVERIFY(a.audio->estado().salida.silencio);
+        QVERIFY(!pagina->findChild<QPushButton *>(QStringLiteral("salidaPrincipal"))->isVisibleTo(pagina));
+
+        QSignalSpy niveles(a.audio, &Audio::nivel);
+        probar->click();
+        QTRY_VERIFY(niveles.size() > 3);
+        escucharse->click();
+        QVERIFY(escucharse->isChecked());
+        a.ventana.irA(0);                               // al salir de la página se cierra la prueba, pero no el retorno
+        QVERIFY(!probar->isChecked());
+        QVERIFY(escucharse->isChecked());
+        a.audio->conectar(auriculares::Modo::Desconectados);
+        QVERIFY(!escucharse->isChecked());
+        a.audio->conectar(auriculares::Modo::Cable);
+        QCOMPARE(volumen->valor(), 100);
     }
 
     void elDialogoDevuelveLaMismaAccion()

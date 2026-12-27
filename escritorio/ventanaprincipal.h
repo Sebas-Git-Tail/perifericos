@@ -4,6 +4,8 @@
 
 #include <QWidget>
 
+class Audio;
+class PaginaAuriculares;
 class PaginaMouse;
 class PaginaTeclado;
 class QListWidget;
@@ -14,7 +16,8 @@ class VentanaPrincipal : public QWidget
     Q_OBJECT
 
 public:
-    VentanaPrincipal(Origen mouse, Origen teclado, QWidget *parent = nullptr);
+    // La ventana se queda con «audio»
+    VentanaPrincipal(Origen mouse, Origen teclado, Audio *audio, QWidget *parent = nullptr);
     void irA(int pagina);
 
 protected:
@@ -23,6 +26,7 @@ protected:
 private:
     PaginaMouse *mouse_;
     PaginaTeclado *teclado_;
+    PaginaAuriculares *auriculares_;
     QListWidget *menu_;
     QStackedWidget *paginas_;
 };

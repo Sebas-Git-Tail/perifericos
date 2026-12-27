@@ -4,12 +4,14 @@
 
 #include <QButtonGroup>
 #include <QColorDialog>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QListWidget>
 #include <QPainter>
 #include <QSignalBlocker>
+#include <QVBoxLayout>
 
 BotonColor::BotonColor(QWidget *parent) : QPushButton(parent)
 {
@@ -193,6 +195,22 @@ QLabel *etiquetaGris(const QString &texto, QWidget *parent)
     e->setProperty("secundario", true);
     e->setWordWrap(true);
     return e;
+}
+
+QFrame *tarjeta(const QString &titulo, QLayout *contenido)
+{
+    auto *marco = new QFrame;
+    marco->setProperty("tarjeta", true);
+    auto *capa = new QVBoxLayout(marco);
+    capa->setContentsMargins(16, 14, 16, 16);
+    capa->setSpacing(12);
+    auto *etiqueta = new QLabel(titulo);
+    QFont f = etiqueta->font();
+    f.setWeight(QFont::DemiBold);
+    etiqueta->setFont(f);
+    capa->addWidget(etiqueta);
+    capa->addLayout(contenido);
+    return marco;
 }
 
 void agregarLateral(QListWidget *lista, const QString &icono, const QString &texto)

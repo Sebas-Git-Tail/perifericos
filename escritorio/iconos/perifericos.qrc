@@ -2,6 +2,7 @@
   <qresource prefix="/comun/iconos">
     <file>mouse.svg</file>
     <file>teclado.svg</file>
+    <file>auriculares.svg</file>
     <file>flecha-abajo.svg</file>
     <file>flecha-arriba.svg</file>
   </qresource>

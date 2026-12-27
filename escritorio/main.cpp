@@ -1,6 +1,7 @@
-// Periféricos: configurar el mouse Redragon M908 y las luces de los teclados Evision.
+// Periféricos: configurar el mouse Redragon M908, las luces de los teclados Evision y los auriculares H510-PRO.
 #include "Piezas.h"
 #include "Tema.h"
+#include "audio.h"
 #include "piezas.h"
 #include "respaldo.h"
 #include "simulado.h"
@@ -75,10 +76,10 @@ int main(int argc, char *argv[])
         app.installTranslator(&qtbase);
 
     QCommandLineParser opciones;
-    opciones.setApplicationDescription(QStringLiteral("Configurar el mouse Redragon M908 y las luces de los teclados Evision."));
+    opciones.setApplicationDescription(QStringLiteral("Configurar el mouse Redragon M908, las luces de los teclados Evision y los auriculares H510-PRO."));
     opciones.addHelpOption();
     opciones.addVersionOption();
-    const QCommandLineOption simular(QStringLiteral("simular"), QStringLiteral("Usar un mouse y un teclado de mentira."));
+    const QCommandLineOption simular(QStringLiteral("simular"), QStringLiteral("Usar un mouse, un teclado y unos auriculares de mentira."));
     opciones.addOption(simular);
     opciones.addOption({QStringLiteral("leer-mouse"), QStringLiteral("Mostrar la configuración del mouse en JSON y salir.")});
     opciones.addOption({QStringLiteral("leer-teclado"), QStringLiteral("Mostrar la configuración del teclado en JSON y salir.")});
@@ -91,7 +92,8 @@ int main(int argc, char *argv[])
     const bool falsos = opciones.isSet(simular);
     VentanaPrincipal ventana(falsos ? Origen::simulado(std::make_shared<MouseSimulado>()) : Origen::real(m908::VENDEDOR, m908::PRODUCTO, m908::PAGINA),
                              falsos ? Origen::simulado(std::make_shared<TecladoSimulado>())
-                                    : Origen::real(evision::VENDEDOR, evision::PRODUCTO, evision::PAGINA));
+                                    : Origen::real(evision::VENDEDOR, evision::PRODUCTO, evision::PAGINA),
+                             falsos ? static_cast<Audio *>(new AudioSimulado) : new AudioPactl);
     tema::recordarVentana(&ventana);
     ventana.show();
     return app.exec();

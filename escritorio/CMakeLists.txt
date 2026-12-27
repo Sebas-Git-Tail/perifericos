@@ -10,6 +10,8 @@ add_library(pfescritorio STATIC
     paginamouse.h paginamouse.cpp
     tecladodibujado.h tecladodibujado.cpp
     paginateclado.h paginateclado.cpp
+    audio.h audio.cpp
+    paginaauriculares.h paginaauriculares.cpp
     ventanaprincipal.h ventanaprincipal.cpp
     iconos/perifericos.qrc
 )

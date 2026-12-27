@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Periféricos
-GenericName=Configurar mouse y teclado
-Comment=Botones, DPI, macros y luces del mouse, y luces del teclado
+GenericName=Configurar mouse, teclado y auriculares
+Comment=Botones, DPI, macros y luces del mouse, luces del teclado y micrófono de los auriculares
 Exec=perifericos
 Icon=perifericos
 Terminal=false
 Categories=Settings;HardwareSettings;Qt;
-Keywords=mouse;teclado;redragon;m908;evision;rgb;luces;dpi;macros;
+Keywords=mouse;teclado;auriculares;micrófono;redragon;m908;evision;rgb;luces;dpi;macros;
 StartupWMClass=perifericos

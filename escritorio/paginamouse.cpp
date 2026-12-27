@@ -24,22 +24,6 @@ namespace {
 
 QString claveRueda(int perfil) { return QStringLiteral("mouse/rueda%1").arg(perfil + 1); }
 
-QFrame *tarjeta(const QString &titulo, QLayout *contenido)
-{
-    auto *marco = new QFrame;
-    marco->setProperty("tarjeta", true);
-    auto *capa = new QVBoxLayout(marco);
-    capa->setContentsMargins(16, 14, 16, 16);
-    capa->setSpacing(12);
-    auto *etiqueta = new QLabel(titulo);
-    QFont f = etiqueta->font();
-    f.setWeight(QFont::DemiBold);
-    etiqueta->setFont(f);
-    capa->addWidget(etiqueta);
-    capa->addLayout(contenido);
-    return marco;
-}
-
 QWidget *pagina(std::initializer_list<QWidget *> partes)
 {
     auto *p = new QWidget;

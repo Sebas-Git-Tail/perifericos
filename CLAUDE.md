@@ -1,7 +1,7 @@
 # Periféricos
 
 App libre en Qt 6 Widgets para configurar el mouse Redragon M908 (`04d9:fc4d`) y las luces del teclado Evision de
-60 % (`320f:5000`), por hidraw.
+60 % (`320f:5000`), por hidraw, y los auriculares H510-PRO (`040b:0897`), por el sonido del sistema.
 - `nucleo/`: protocolos, respaldos y dispositivos simulados. No usa Widgets.
 - `escritorio/`: la ventana. La entrada y salida va en otro hilo (`servicios.*`).
 
@@ -23,6 +23,15 @@ build/escritorio/perifericos --simular
 - `comun/` (comun-qt) viene por `git subtree`: **no se edita acá**. Se cambia en `../comun-qt`.
 - El `.qrc` de la app no se puede llamar `iconos.qrc`: choca con el de `comun/` y desaparecen los iconos comunes.
 - La versión está en `CMakeLists.txt` y en `packaging/PKGBUILD`, y tienen que coincidir.
+
+## Auriculares H510-PRO
+- `escritorio/audio.*` usa `pactl`, `parec`, `pacat` y `pw-loopback` como procesos hijos. Van con `LC_ALL=C.UTF-8`: con
+  `C`, `parec` no acepta «Periféricos» y se cierra.
+- El canal HID propio (página 0xF100, reporte 1; tamaños distintos por cable y por el receptor) no está documentado.
+  **No mandarle bytes a ciegas.** Se escuchó el 27/12: solo llegan volumen y pausa (reporte 2). El botón del micrófono, el
+  7.1 y prenderlos o apagarlos no avisan nada, y la batería tampoco.
+- **No probar con el sonido real de Sebastián**: `--simular`, o un PipeWire aparte con `XDG_RUNTIME_DIR` propio, sin
+  `/dev/snd` y con salidas `module-null-sink`.
 
 ## Lo que se vio en el mouse real
 - Al leer contesta `[reporte] 08 [dirección] [largo] 00 fa fa [datos]`, con la dirección redondeada a par y `0x6000`

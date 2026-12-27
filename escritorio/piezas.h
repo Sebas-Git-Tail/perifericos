@@ -12,7 +12,9 @@
 #include <functional>
 
 class QButtonGroup;
+class QFrame;
 class QLabel;
+class QLayout;
 class QListWidget;
 
 // Botón con la muestra del color y su código; al tocarlo abre el selector
@@ -110,6 +112,9 @@ private:
 
 // Etiqueta gris para el nombre de un campo o una aclaración
 QLabel *etiquetaGris(const QString &texto, QWidget *parent = nullptr);
+
+// Recuadro con un título arriba
+QFrame *tarjeta(const QString &titulo, QLayout *contenido);
 
 // Agrega un renglón con su icono a una lista lateral
 void agregarLateral(QListWidget *lista, const QString &icono, const QString &texto);

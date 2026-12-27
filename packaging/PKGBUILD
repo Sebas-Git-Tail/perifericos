@@ -4,21 +4,23 @@
 #   cd packaging && makepkg -si
 
 pkgname=perifericos
-pkgver=0.1.1
+pkgver=0.2.0
 pkgrel=1
-pkgdesc="Configurar el mouse Redragon M908 y las luces de los teclados Evision (Qt6/C++)"
+pkgdesc="Configurar el mouse Redragon M908, las luces de los teclados Evision y los auriculares H510-PRO (Qt6/C++)"
 arch=('x86_64')
 license=('GPL-3.0-only')
 
 depends=(
     'qt6-base'
     'qt6-svg'
+    'libpulse'        # pactl, parec y pacat: el sonido de los auriculares
 )
 makedepends=(
     'cmake'
     'ninja'
 )
 optdepends=(
+    'pipewire-audio: escucharse por los auriculares mientras se habla'
     'qt6-translations: botones estándar (Aceptar, Cancelar, Sí, No...) en español'
 )
 
