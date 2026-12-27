@@ -12,6 +12,7 @@
 #include <functional>
 
 class QButtonGroup;
+class QFormLayout;
 class QFrame;
 class QLabel;
 class QLayout;
@@ -115,6 +116,12 @@ QLabel *etiquetaGris(const QString &texto, QWidget *parent = nullptr);
 
 // Recuadro con un título arriba
 QFrame *tarjeta(const QString &titulo, QLayout *contenido);
+
+// Tarjetas una abajo de la otra, para una pestaña
+QWidget *columna(std::initializer_list<QWidget *> partes);
+
+// Formulario con el espaciado de la app
+QFormLayout *formulario();
 
 // Agrega un renglón con su icono a una lista lateral
 void agregarLateral(QListWidget *lista, const QString &icono, const QString &texto);

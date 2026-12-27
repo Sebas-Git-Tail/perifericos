@@ -7,5 +7,5 @@ Exec=perifericos
 Icon=perifericos
 Terminal=false
 Categories=Settings;HardwareSettings;Qt;
-Keywords=mouse;teclado;auriculares;micrófono;redragon;m908;evision;rgb;luces;dpi;macros;
+Keywords=mouse;teclado;auriculares;micrófono;redragon;m908;m808;evision;rgb;luces;dpi;macros;
 StartupWMClass=perifericos

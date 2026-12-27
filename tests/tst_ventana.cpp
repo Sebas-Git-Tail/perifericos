@@ -1,8 +1,10 @@
 // La ventana entera con dispositivos de mentira: leer, cambiar, aplicar y descartar.
 #include "audio.h"
 #include "dialogoaccion.h"
+#include "dialogoaccioncompx.h"
 #include "paginaauriculares.h"
 #include "paginamouse.h"
+#include "paginamousecompx.h"
 #include "paginateclado.h"
 #include "piezas.h"
 #include "respaldo.h"
@@ -13,6 +15,7 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDir>
+#include <QLabel>
 #include <QListWidget>
 #include <QSettings>
 #include <QTemporaryDir>
@@ -28,10 +31,12 @@ private:
     struct Armada
     {
         std::shared_ptr<MouseSimulado> mouse = std::make_shared<MouseSimulado>();
+        std::shared_ptr<MouseCompxSimulado> compx = std::make_shared<MouseCompxSimulado>();
         std::shared_ptr<TecladoSimulado> teclado = std::make_shared<TecladoSimulado>();
         AudioSimulado *audio = new AudioSimulado;       // se lo queda la ventana
-        VentanaPrincipal ventana{Origen::simulado(mouse), Origen::simulado(teclado), audio};
+        VentanaPrincipal ventana{Origen::simulado(mouse), Origen::simulado(compx), Origen::simulado(teclado), audio};
         PaginaMouse *paginaMouse = ventana.findChild<PaginaMouse *>();
+        PaginaMouseCompx *paginaCompx = ventana.findChild<PaginaMouseCompx *>();
         PaginaTeclado *paginaTeclado = ventana.findChild<PaginaTeclado *>();
 
         Armada() { ventana.show(); }
@@ -40,6 +45,7 @@ private:
         bool leidos()
         {
             return QTest::qWaitFor([this] { return paginaMouse->findChild<QTabWidget *>()->isVisibleTo(paginaMouse)
+                                                && paginaCompx->findChild<QTabWidget *>()->isVisibleTo(paginaCompx)
                                                 && paginaTeclado->findChild<TecladoDibujado *>()->isVisibleTo(paginaTeclado); });
         }
     };
@@ -61,6 +67,8 @@ private slots:
         QVERIFY(a.leidos());
         QVERIFY(!a.paginaMouse->hayCambios());
         QVERIFY(!a.paginaTeclado->hayCambios());
+        QVERIFY(!a.paginaCompx->hayCambios());
+        QVERIFY(a.compx->escrituras.isEmpty());
         QVERIFY(!Armada::aplicar(a.paginaMouse)->isEnabled());
         QCOMPARE(a.mouse->memoria, antes);
         QCOMPARE(a.teclado->escrituras, 0);
@@ -90,6 +98,107 @@ private slots:
         QTRY_VERIFY(!a.paginaMouse->hayCambios());
         QVERIFY(a.mouse->memoria != antes);
         QCOMPARE(QDir(respaldo::carpeta()).entryList({QStringLiteral("mouse*.json")}).size(), 1);
+    }
+
+    void cambiaElMouseCompx()
+    {
+        Armada a;
+        QVERIFY(a.leidos());
+        auto *cual = a.ventana.findChild<Segmentos *>(QStringLiteral("cualMouse"));
+        QVERIFY(cual->isVisibleTo(&a.ventana));             // están los dos
+        QVERIFY(a.paginaMouse->isVisible());
+        cual->boton(1)->click();
+        QVERIFY(a.paginaCompx->isVisible());
+        const auto dice = [&a](const QString &texto) {
+            const QList<QLabel *> etiquetas = a.paginaCompx->findChildren<QLabel *>();
+            return std::any_of(etiquetas.begin(), etiquetas.end(), [&](const QLabel *e) { return e->text() == texto; });
+        };
+        QTRY_VERIFY(dice(QStringLiteral("Batería 40 %")));
+
+        const QByteArray antes = a.compx->memoria;
+        auto *luzDpi = a.paginaCompx->findChild<QCheckBox *>(QStringLiteral("luzDpi"));
+        QVERIFY(luzDpi->isChecked());
+        luzDpi->click();
+        QVERIFY(a.paginaCompx->hayCambios());
+        luzDpi->click();
+        QVERIFY(!a.paginaCompx->hayCambios());              // vuelve al modo que tenía, no a otro
+        a.paginaCompx->findChild<Segmentos *>(QStringLiteral("respuesta"))->boton(0)->click();
+        auto *efecto = a.paginaCompx->findChild<QComboBox *>(QStringLiteral("efecto"));
+        efecto->setCurrentIndex(0);
+        emit efecto->activated(0);
+        QCOMPARE(a.compx->memoria, antes);                  // nada se manda hasta Aplicar
+        Armada::aplicar(a.paginaCompx)->click();
+        QTRY_VERIFY(!a.paginaCompx->hayCambios());
+        QCOMPARE(a.compx->escrituras.size(), 2);            // la respuesta y la luz, nada más
+        QCOMPARE(quint8(a.compx->memoria.at(0)), quint8(8));
+        QCOMPARE(QDir(respaldo::carpeta()).entryList({QStringLiteral("mouse-m808-ks*.json")}).size(), 1);
+    }
+
+    void siSeCortaLaEscrituraDescartarRelee()
+    {
+        Armada a;
+        QVERIFY(a.leidos());
+        auto *respuesta = a.paginaCompx->findChild<Segmentos *>(QStringLiteral("respuesta"));
+        auto *luzDpi = a.paginaCompx->findChild<QCheckBox *>(QStringLiteral("luzDpi"));
+        auto *descartar = a.paginaCompx->findChild<QPushButton *>(QStringLiteral("descartar"));
+        respuesta->boton(0)->click();
+        luzDpi->click();
+        a.compx->dormirTras = 1;                            // guarda la respuesta y no la luz
+        Armada::aplicar(a.paginaCompx)->click();
+        QTRY_VERIFY(a.compx->dormido);
+        QTRY_VERIFY(descartar->isEnabled());
+        a.compx->dormido = false;
+        descartar->click();
+        QTRY_VERIFY(!a.paginaCompx->hayCambios());
+        QCOMPARE(respuesta->indice(), 0);                   // lo que quedó en el mouse, no lo de antes
+        QVERIFY(luzDpi->isChecked());
+    }
+
+    void muestraElMouseConectado()
+    {
+        auto uno = std::make_shared<Conexion>(Conexion::NoConectado), otro = std::make_shared<Conexion>(Conexion::NoConectado);
+        const auto origen = [](std::shared_ptr<Conexion> c, std::shared_ptr<CanalHid> canal) {
+            return Origen{[c] { return *c; }, [canal](QString *) { return canal; }};
+        };
+        VentanaPrincipal v(origen(uno, std::make_shared<MouseSimulado>()), origen(otro, std::make_shared<MouseCompxSimulado>()),
+                           Origen::simulado(std::make_shared<TecladoSimulado>()), new AudioSimulado);
+        v.show();
+        auto *m908 = v.findChild<PaginaMouse *>();
+        auto *compx = v.findChild<PaginaMouseCompx *>();
+        auto *cual = v.findChild<Segmentos *>(QStringLiteral("cualMouse"));
+        const auto revisar = [&v] {
+            for (Servicio *s : v.findChildren<Servicio *>())
+                s->revisarConexion();
+        };
+        QVERIFY(m908->isVisible() && !cual->isVisible());
+        *otro = Conexion::Conectado;
+        revisar();
+        QVERIFY(compx->isVisible() && !cual->isVisible());
+        *uno = Conexion::Conectado;
+        revisar();
+        QVERIFY(compx->isVisible() && cual->isVisible());   // no salta solo al otro
+        *otro = Conexion::NoConectado;
+        revisar();
+        QVERIFY(m908->isVisible() && !cual->isVisible());
+    }
+
+    void siElMouseDuermeAvisaYSePuedeReintentar()
+    {
+        Armada a;
+        a.compx->dormido = true;
+        QTRY_VERIFY(!a.paginaCompx->findChildren<QLabel *>().isEmpty());
+        const auto avisa = [&a] {
+            for (const QLabel *e : a.paginaCompx->findChildren<QLabel *>())
+                if (e->text().contains(QStringLiteral("Movelo")))
+                    return true;
+            return false;
+        };
+        QTRY_VERIFY(avisa());
+        a.compx->dormido = false;
+        for (QPushButton *b : a.paginaCompx->findChildren<QPushButton *>())
+            if (b->text() == QStringLiteral("Volver a intentar"))
+                b->click();
+        QVERIFY(a.leidos());
     }
 
     void usaOtroPerfil()
@@ -195,6 +304,23 @@ private slots:
             auto *tipos = d.findChild<QListWidget *>();
             const int fila = tipos->currentRow();
             tipos->setCurrentRow(fila == 0 ? 7 : 0);
+            tipos->setCurrentRow(fila);
+            QVERIFY2(d.accion() == a, qPrintable(describir(a) + QStringLiteral(" → ") + describir(d.accion())));
+        }
+    }
+
+    void elDialogoCompxDevuelveLaMismaAccion()
+    {
+        using namespace compx;
+        QList<Accion> acciones{Accion{}, accionTecla(0x04), accionTecla(0x04, 0x05), accionTecla(0xe0)};
+        for (const AccionConNombre &a : accionesSimples())
+            acciones << a.accion;
+        for (const Accion &a : std::as_const(acciones)) {
+            DialogoAccionCompx d(QStringLiteral("Prueba"), a);
+            QVERIFY2(d.accion() == a, qPrintable(describir(a)));
+            auto *tipos = d.findChild<QListWidget *>();
+            const int fila = tipos->currentRow();
+            tipos->setCurrentRow(fila == 0 ? 4 : 0);
             tipos->setCurrentRow(fila);
             QVERIFY2(d.accion() == a, qPrintable(describir(a) + QStringLiteral(" → ") + describir(d.accion())));
         }

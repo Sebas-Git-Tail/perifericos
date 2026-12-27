@@ -1,4 +1,4 @@
-// Mouse y teclado de mentira, en memoria: para las pruebas y para «perifericos --simular» (abrir la app sin
+// Mouses y teclado de mentira, en memoria: para las pruebas y para «perifericos --simular» (abrir la app sin
 // tener los aparatos, o sin tocarlos).
 #pragma once
 
@@ -22,6 +22,26 @@ public:
 
 private:
     QByteArray pedido_;
+};
+
+// El M808-KS por su receptor: contesta por el reporte de entrada, y dormido no contesta nada
+class MouseCompxSimulado : public CanalHid
+{
+public:
+    MouseCompxSimulado();   // con la configuración de fábrica
+    bool ponerFeature(const QByteArray &datos) override;
+    QByteArray leerFeature(quint8, int) override { return {}; }
+    bool escribir(const QByteArray &) override { return false; }
+    QByteArray leer(int) override { return cola.isEmpty() ? QByteArray() : cola.takeFirst(); }
+    QString error() const override { return QStringLiteral("El dispositivo se desconectó."); }
+
+    QByteArray memoria;
+    QList<QByteArray> escrituras;   // los pedidos de escritura que recibió
+    QList<QByteArray> cola;         // respuestas que faltan leer
+    bool dormido = false;
+    int dormirTras = -1;            // se duerme después de esta cantidad de escrituras
+    int perder = 0;                 // cuántas respuestas se pierden, como pasa con el receptor
+    int noGuardarEn = -1;           // dirección que contesta que sí pero no guarda
 };
 
 class TecladoSimulado : public CanalHid

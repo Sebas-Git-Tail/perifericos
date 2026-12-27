@@ -1,10 +1,15 @@
-# Permite configurar el mouse y las luces del teclado sin ser administrador, a quien tenga la sesión abierta.
+# Permite configurar los mouses y las luces del teclado sin ser administrador, a quien tenga la sesión abierta.
 # Solo la interfaz de configuración: por las otras pasan las teclas y el movimiento, y esas no se abren.
 # El número tiene que ser menor que 73 (ahí systemd aplica «uaccess»).
 
 # Redragon M908
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="04d9", ATTRS{idProduct}=="fc4d", ENV{PERIFERICOS}="mouse"
 SUBSYSTEM=="hidraw", ENV{PERIFERICOS}=="mouse", ATTRS{bInterfaceNumber}=="02", TAG+="uaccess"
+
+# Redragon M808-KS: por el receptor y por cable. En este mouse, por la interfaz de configuración llegan también las
+# teclas que mandan sus propios botones; las del teclado, no.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="25a7", ATTRS{idProduct}=="fa07|fa08", ENV{PERIFERICOS}="mouse-compx"
+SUBSYSTEM=="hidraw", ENV{PERIFERICOS}=="mouse-compx", ATTRS{bInterfaceNumber}=="01", TAG+="uaccess"
 
 # Teclados Evision
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="320f", ATTRS{idProduct}=="5000", ENV{PERIFERICOS}="teclado"

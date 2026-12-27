@@ -18,7 +18,7 @@
 #include <QVBoxLayout>
 
 PaginaDispositivo::PaginaDispositivo(const QString &titulo, const QString &queEs, const QString &icono, Servicio *servicio, QWidget *parent)
-    : QWidget(parent), servicio_(servicio), queEs_(queEs), chip_(new QLabel), nota_(new QLabel), pila_(new QStackedWidget),
+    : QWidget(parent), servicio_(servicio), queEs_(queEs), enchufe_(QStringLiteral("el %1").arg(queEs)), chip_(new QLabel), dato_(new QLabel), nota_(new QLabel), pila_(new QStackedWidget),
       vacio_(new tema::EstadoVacio(icono, QStringLiteral("No está conectado"), QStringLiteral("Buscando…"), QStringLiteral("Volver a intentar"))), progreso_(new QProgressBar),
       espera_(new QWidget), barra_(new QWidget), menu_(new QMenu(this))
 {
@@ -35,6 +35,8 @@ PaginaDispositivo::PaginaDispositivo(const QString &titulo, const QString &queEs
     encabezado->addWidget(nombre);
     encabezado->addSpacing(8);
     encabezado->addWidget(chip_, 0, Qt::AlignVCenter);
+    encabezado->addWidget(dato_, 0, Qt::AlignVCenter);
+    dato_->hide();
     encabezado->addStretch();
     encabezado->addWidget(archivo_);
 
@@ -135,12 +137,12 @@ void PaginaDispositivo::mostrarConexion()
         tema::marcarChip(chip_, tema::Estado::Aviso);
         vacio_->setTextos(QStringLiteral("Falta permiso para configurar el %1").arg(queEs_),
                           QStringLiteral("El paquete de Periféricos trae la regla que lo da. Si lo acabás de instalar, "
-                                         "desenchufá el %1 y volvé a enchufarlo.").arg(queEs_));
+                                         "desenchufá %1 y volvé a enchufarlo.").arg(enchufe_));
     } else {
         chip_->setText(QStringLiteral("Desconectado"));
         tema::marcarChip(chip_, tema::Estado::Neutro);
         vacio_->setTextos(QStringLiteral("No está conectado"),
-                          QStringLiteral("Enchufá el %1 por USB: aparece solo.").arg(queEs_));
+                          QStringLiteral("Enchufá %1 por USB: aparece solo.").arg(enchufe_));
     }
     // Con datos ya leídos se sigue viendo lo que había aunque se desenchufe: los cambios no se pierden
     if (hayDatos_ && contenido_)
@@ -150,6 +152,13 @@ void PaginaDispositivo::mostrarConexion()
     else if (c != Conexion::Conectado)
         pila_->setCurrentWidget(vacio_);
     actualizarBarra();
+}
+
+void PaginaDispositivo::mostrarDato(const QString &texto, bool aviso)
+{
+    dato_->setText(texto);
+    dato_->setVisible(!texto.isEmpty());
+    tema::marcarChip(dato_, aviso ? tema::Estado::Aviso : tema::Estado::Neutro);
 }
 
 void PaginaDispositivo::avisarProblema(const QString &texto)

@@ -7,15 +7,21 @@ constexpr int REVISAR_MS = 2000;
 constexpr int REFRESCO_MS = 120;        // sin nada nuevo en ~200 ms, el teclado corta la vista previa
 }
 
-Origen Origen::real(quint16 vendedor, quint16 producto, quint16 pagina)
+Origen Origen::real(quint16 vendedor, const QList<quint16> &productos, quint16 pagina)
 {
+    const auto buscar = [=]() -> std::optional<DispositivoHid> {
+        for (quint16 producto : productos)
+            if (const auto d = buscarHid(vendedor, producto, pagina))
+                return d;
+        return std::nullopt;
+    };
     Origen o;
     o.conexion = [=] {
-        const auto d = buscarHid(vendedor, producto, pagina);
+        const auto d = buscar();
         return !d ? Conexion::NoConectado : d->accesible ? Conexion::Conectado : Conexion::SinPermiso;
     };
     o.abrir = [=](QString *error) -> std::shared_ptr<CanalHid> {
-        const auto d = buscarHid(vendedor, producto, pagina);
+        const auto d = buscar();
         if (!d) {
             *error = QStringLiteral("El dispositivo no está conectado.");
             return nullptr;
@@ -120,6 +126,40 @@ void ServicioMouse::usarPerfil(int perfil)
         error = mouse.error();
         return bien;
     }, [this, perfil] { emit perfilEnUso(perfil); });
+}
+
+void ServicioMouseCompx::leer()
+{
+    auto config = std::make_shared<compx::Config>();
+    hacer([config, informar = informador()](CanalHid &canal, QString &error) {
+        compx::Mouse mouse(canal);
+        const bool bien = mouse.leer(*config, informar);
+        error = mouse.error();
+        return bien;
+    }, [this, config] { emit leido(*config); });
+}
+
+void ServicioMouseCompx::escribir(const compx::Config &nueva)
+{
+    hacer([this, nueva, informar = informador()](CanalHid &canal, QString &error) {
+        compx::Mouse mouse(canal);
+        const bool bien = mouse.escribir(nueva, informar);
+        error = mouse.error();
+        if (!bien && mouse.escribioAlgo())
+            QMetaObject::invokeMethod(this, [this] { emit escrituraCortada(); });
+        return bien;
+    }, [this, nueva] { emit escrito(nueva); });
+}
+
+void ServicioMouseCompx::pedirBateria()
+{
+    QMetaObject::invokeMethod(trabajador_, [this] {
+        QString error;
+        const std::shared_ptr<CanalHid> canal = origen_.abrir(&error);
+        compx::Bateria b;
+        if (canal && compx::Mouse(*canal).leerBateria(b))
+            QMetaObject::invokeMethod(this, [this, b] { emit bateria(b); });
+    });
 }
 
 struct ServicioTeclado::Vista

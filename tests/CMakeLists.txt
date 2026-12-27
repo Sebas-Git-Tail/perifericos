@@ -9,6 +9,7 @@ function(pf_prueba nombre biblioteca)
 endfunction()
 
 pf_prueba(tst_mouse pfnucleo)
+pf_prueba(tst_compx pfnucleo)
 pf_prueba(tst_teclado pfnucleo)
 pf_prueba(tst_respaldo pfnucleo)
 pf_prueba(tst_auriculares pfnucleo)

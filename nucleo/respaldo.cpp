@@ -14,6 +14,7 @@ namespace {
 
 constexpr int VERSION = 1;
 const QString MOUSE = QStringLiteral("redragon-m908");
+const QString MOUSE_COMPX = QStringLiteral("redragon-m808-ks");
 const QString TECLADO = QStringLiteral("evision-320f-5000");
 
 bool fallar(QString *error, const QString &texto)
@@ -138,6 +139,42 @@ bool desdeJson(const QByteArray &json, m908::Config &config, QString *error)
     for (int i = 0; i < m908::MACROS; ++i)
         c.macros[size_t(i)] = crudo(macros.at(i), m908::BYTES_MACRO, bien);
     if (!bien)
+        return fallar(error, QStringLiteral("El archivo tiene valores que no corresponden."));
+    config = c;
+    return true;
+}
+
+QByteArray aJson(const compx::Config &c)
+{
+    QJsonObject raiz = cabecera(MOUSE_COMPX);
+    raiz[QStringLiteral("memoria")] = hex(c.memoria());
+    QJsonArray ranuras, dpi, botones;
+    for (const QByteArray &r : c.ranuras())
+        ranuras << hex(r);
+    raiz[QStringLiteral("ranuras")] = ranuras;
+    // Lo que sigue es para leerlo: al abrir el archivo se usan los dos de arriba
+    for (int i = 0; i < compx::NIVELES; ++i)
+        dpi << c.dpi(i);
+    for (const compx::BotonFisico &b : compx::botonesFisicos())
+        botones << QJsonObject{{QStringLiteral("boton"), QString::fromUtf8(b.nombre)},
+                               {QStringLiteral("hace"), compx::describir(c.accion(b.registro))}};
+    raiz[QStringLiteral("resumen")] = QJsonObject{{QStringLiteral("respuesta_hz"), c.hz()}, {QStringLiteral("dpi"), dpi},
+                                                  {QStringLiteral("botones"), botones}, {QStringLiteral("color"), c.color().name()}};
+    return QJsonDocument(raiz).toJson();
+}
+
+bool desdeJson(const QByteArray &json, compx::Config &config, QString *error)
+{
+    QJsonObject raiz;
+    if (!abrir(json, MOUSE_COMPX, raiz, error))
+        return false;
+    bool bien = true;
+    const QByteArray memoria = crudo(raiz.value(QStringLiteral("memoria")), compx::BYTES_MEMORIA, bien);
+    QList<QByteArray> ranuras;
+    for (const QJsonValue &v : raiz.value(QStringLiteral("ranuras")).toArray())
+        ranuras << QByteArray::fromHex(v.toString().toLatin1());
+    compx::Config c;
+    if (!bien || !compx::Config::desde(memoria, ranuras, c, nullptr))
         return fallar(error, QStringLiteral("El archivo tiene valores que no corresponden."));
     config = c;
     return true;

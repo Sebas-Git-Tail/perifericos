@@ -5,8 +5,7 @@
 
 #include <QDialog>
 
-class CapturaTecla;
-class QCheckBox;
+class SelectorTecla;
 class QComboBox;
 class QLabel;
 class QListWidget;
@@ -24,7 +23,6 @@ public:
 
 private:
     QWidget *paginaSimples(const QString &grupo);
-    QWidget *paginaTecla();
     QWidget *paginaDisparo();
     QWidget *paginaFrancotirador();
     QWidget *paginaMacro();
@@ -38,15 +36,10 @@ private:
     QLabel *resultado_;
     QPushButton *aceptar_;
     QList<QListWidget *> listas_;       // las de acciones simples
-    CapturaTecla *captura_;
-    QComboBox *tecla_;
-    QList<QCheckBox *> mods_;
+    SelectorTecla *tecla_;
     QComboBox *disparoQue_;
     QSpinBox *disparoVeces_, *disparoEspera_;
     QComboBox *francotirador_;
     QComboBox *macro_, *macroComo_;
     QSpinBox *macroVeces_;
 };
-
-// Las teclas en un desplegable, separadas por grupos; el dato de cada una es su código HID
-void llenarTeclas(QComboBox *lista);

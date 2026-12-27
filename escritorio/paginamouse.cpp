@@ -24,27 +24,6 @@ namespace {
 
 QString claveRueda(int perfil) { return QStringLiteral("mouse/rueda%1").arg(perfil + 1); }
 
-QWidget *pagina(std::initializer_list<QWidget *> partes)
-{
-    auto *p = new QWidget;
-    auto *capa = new QVBoxLayout(p);
-    capa->setContentsMargins(14, 14, 14, 14);
-    capa->setSpacing(12);
-    for (QWidget *w : partes)
-        capa->addWidget(w);
-    capa->addStretch();
-    return p;
-}
-
-QFormLayout *formulario()
-{
-    auto *f = new QFormLayout;
-    f->setVerticalSpacing(12);
-    f->setHorizontalSpacing(18);
-    f->setLabelAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-    return f;
-}
-
 } // namespace
 
 PaginaMouse::PaginaMouse(ServicioMouse *servicio, QWidget *parent)
@@ -158,7 +137,7 @@ QWidget *PaginaMouse::pestaniaLuces()
     f->addRow(QStringLiteral("Color"), color_);
     f->addRow(QStringLiteral("Brillo"), brillo_);
     f->addRow(QStringLiteral("Velocidad"), velocidad_);
-    return pagina({tarjeta(QStringLiteral("Luces del perfil"), f)});
+    return columna({tarjeta(QStringLiteral("Luces del perfil"), f)});
 }
 
 QWidget *PaginaMouse::pestaniaDpi()
@@ -205,7 +184,7 @@ QWidget *PaginaMouse::pestaniaDpi()
     f->addRow(QStringLiteral("Velocidad de la rueda"), rueda_);
     f->addRow(etiquetaGris(QStringLiteral("El mouse no deja leer la velocidad de la rueda: se muestra la última que se aplicó desde acá. "
                                           "Al aplicar cualquier cambio se manda también este valor.")));
-    return pagina({tarjeta(QStringLiteral("Niveles de DPI"), grilla), tarjeta(QStringLiteral("Respuesta y rueda"), f)});
+    return columna({tarjeta(QStringLiteral("Niveles de DPI"), grilla), tarjeta(QStringLiteral("Respuesta y rueda"), f)});
 }
 
 QWidget *PaginaMouse::pestaniaBotones()
@@ -235,7 +214,7 @@ QWidget *PaginaMouse::pestaniaBotones()
             cambio();
         });
     }
-    return pagina({tarjeta(QStringLiteral("Arriba"), principales), tarjeta(QStringLiteral("Costado"), laterales)});
+    return columna({tarjeta(QStringLiteral("Arriba"), principales), tarjeta(QStringLiteral("Costado"), laterales)});
 }
 
 void PaginaMouse::mostrarPerfil()

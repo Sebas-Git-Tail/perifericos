@@ -4,6 +4,7 @@
 
 #include <QButtonGroup>
 #include <QColorDialog>
+#include <QFormLayout>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QKeyEvent>
@@ -211,6 +212,27 @@ QFrame *tarjeta(const QString &titulo, QLayout *contenido)
     capa->addWidget(etiqueta);
     capa->addLayout(contenido);
     return marco;
+}
+
+QWidget *columna(std::initializer_list<QWidget *> partes)
+{
+    auto *p = new QWidget;
+    auto *capa = new QVBoxLayout(p);
+    capa->setContentsMargins(14, 14, 14, 14);
+    capa->setSpacing(12);
+    for (QWidget *w : partes)
+        capa->addWidget(w);
+    capa->addStretch();
+    return p;
+}
+
+QFormLayout *formulario()
+{
+    auto *f = new QFormLayout;
+    f->setVerticalSpacing(12);
+    f->setHorizontalSpacing(18);
+    f->setLabelAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    return f;
 }
 
 void agregarLateral(QListWidget *lista, const QString &icono, const QString &texto)

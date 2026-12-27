@@ -38,6 +38,8 @@ protected:
     // Antes de escribir por primera vez guarda lo que tenía el dispositivo. false = no se pudo (y ya avisó)
     bool asegurarCopia(const QString &dispositivo, const QByteArray &json);
     QMenu *menu() const { return menu_; }
+    void mostrarDato(const QString &texto, bool aviso = false);     // al lado del estado (vacío = nada)
+    void ponerEnchufe(const QString &que) { enchufe_ = que; }       // qué hay que enchufar, si no es el aparato
 
 private:
     void mostrarConexion();
@@ -45,8 +47,8 @@ private:
     void guardarArchivo();
 
     Servicio *servicio_;
-    QString queEs_;
-    QLabel *chip_, *nota_;
+    QString queEs_, enchufe_;
+    QLabel *chip_, *dato_, *nota_;
     QStackedWidget *pila_;
     tema::EstadoVacio *vacio_;
     QProgressBar *progreso_;

@@ -4,10 +4,13 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets)
 add_library(pfescritorio STATIC
     servicios.h servicios.cpp
     piezas.h piezas.cpp
+    selectortecla.h selectortecla.cpp
     dialogoaccion.h dialogoaccion.cpp
+    dialogoaccioncompx.h dialogoaccioncompx.cpp
     editormacros.h editormacros.cpp
     paginadispositivo.h paginadispositivo.cpp
     paginamouse.h paginamouse.cpp
+    paginamousecompx.h paginamousecompx.cpp
     tecladodibujado.h tecladodibujado.cpp
     paginateclado.h paginateclado.cpp
     audio.h audio.cpp

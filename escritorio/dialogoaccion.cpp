@@ -2,20 +2,18 @@
 
 #include "Tema.h"
 #include "piezas.h"
+#include "selectortecla.h"
 #include "teclas.h"
 
-#include <QCheckBox>
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QFormLayout>
-#include <QGridLayout>
 #include <QLabel>
 #include <QListWidget>
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QSpinBox>
 #include <QStackedWidget>
-#include <QStandardItemModel>
 #include <QVBoxLayout>
 
 using namespace m908;
@@ -28,36 +26,21 @@ quint32 empaquetar(const Accion &a) { return quint32(a[0]) << 24 | quint32(a[1])
 Accion desempaquetar(quint32 v) { return {quint8(v >> 24), quint8(v >> 16), quint8(v >> 8), quint8(v)}; }
 } // namespace
 
-void llenarTeclas(QComboBox *lista)
-{
-    QString grupo;
-    auto *modelo = qobject_cast<QStandardItemModel *>(lista->model());
-    for (const Tecla &t : teclas()) {
-        const QString suGrupo = QString::fromUtf8(t.grupo);
-        if (suGrupo != grupo) {
-            grupo = suGrupo;
-            lista->addItem(grupo);
-            modelo->item(lista->count() - 1)->setFlags(Qt::NoItemFlags);
-        }
-        lista->addItem(QString::fromUtf8(t.nombre), int(t.hid));
-    }
-    lista->setCurrentIndex(1);
-    lista->setMaxVisibleItems(18);
-}
-
 DialogoAccion::DialogoAccion(const QString &boton, const Accion &actual, QWidget *parent)
     : QDialog(parent), accion_(actual), tipos_(new QListWidget), paginas_(new QStackedWidget), resultado_(new QLabel)
 {
     setWindowTitle(boton);
     resize(620, 440);
 
+    tecla_ = new SelectorTecla;
+    connect(tecla_, &SelectorTecla::cambiada, this, [this] { recalcular(); });
     tipos_->setProperty("lateral", true);
     tipos_->setIconSize(QSize(18, 18));
     tipos_->setFixedWidth(190);
     agregar(QStringLiteral("Mouse"), QStringLiteral("mouse"), paginaSimples(QStringLiteral("Mouse")));
     agregar(QStringLiteral("DPI y perfiles"), QStringLiteral("ajustes"), paginaSimples(QStringLiteral("DPI y perfiles")));
     agregar(QStringLiteral("Multimedia"), QStringLiteral("musica"), paginaSimples(QStringLiteral("Multimedia")));
-    agregar(QStringLiteral("Tecla"), QStringLiteral("teclado"), paginaTecla());
+    agregar(QStringLiteral("Tecla"), QStringLiteral("teclado"), tecla_);
     agregar(QStringLiteral("Disparo"), QStringLiteral("repetir"), paginaDisparo());
     agregar(QStringLiteral("Francotirador"), QStringLiteral("buscar"), paginaFrancotirador());
     agregar(QStringLiteral("Macro"), QStringLiteral("reproducir"), paginaMacro());
@@ -94,7 +77,7 @@ DialogoAccion::DialogoAccion(const QString &boton, const Accion &actual, QWidget
         paginas_->setCurrentIndex(fila);
         recalcular();
         if (fila == PagTecla)
-            captura_->setFocus();
+            tecla_->enfocar();
     });
     resultado_->setText(QStringLiteral("Ahora: <b>%1</b>").arg(describir(accion_).toHtmlEscaped()));
 }
@@ -120,41 +103,6 @@ QWidget *DialogoAccion::paginaSimples(const QString &grupo)
     connect(lista, &QListWidget::itemDoubleClicked, this, &QDialog::accept);
     listas_ << lista;
     return lista;
-}
-
-QWidget *DialogoAccion::paginaTecla()
-{
-    captura_ = new CapturaTecla;
-    captura_->setPlaceholderText(QStringLiteral("Hacé clic acá y apretá la tecla o la combinación"));
-    tecla_ = new QComboBox;
-    llenarTeclas(tecla_);
-    auto *cuadricula = new QGridLayout;
-    int i = 0;
-    for (const Modificador &m : modificadores()) {
-        auto *c = new QCheckBox(QString::fromUtf8(m.nombre));
-        cuadricula->addWidget(c, i % 4, i / 4);
-        connect(c, &QCheckBox::toggled, this, [this] { recalcular(); });
-        mods_ << c;
-        ++i;
-    }
-    connect(tecla_, &QComboBox::currentIndexChanged, this, [this] { recalcular(); });
-    connect(captura_, &CapturaTecla::combinacion, this, [this](quint8 hid, quint8 bits) {
-        tecla_->setCurrentIndex(tecla_->findData(int(hid)));
-        for (int j = 0; j < mods_.size(); ++j)
-            mods_.at(j)->setChecked(bits & modificadores().at(j).bit);
-        captura_->setText(nombreModificadores(bits) + nombreTecla(hid));
-    });
-
-    auto *pagina = new QWidget;
-    auto *capa = new QVBoxLayout(pagina);
-    capa->setContentsMargins(0, 0, 0, 0);
-    capa->setSpacing(10);
-    capa->addWidget(captura_);
-    capa->addWidget(etiquetaGris(QStringLiteral("O elegila de la lista, para las que se queda el sistema (como Super):")));
-    capa->addWidget(tecla_);
-    capa->addLayout(cuadricula);
-    capa->addStretch();
-    return pagina;
 }
 
 QWidget *DialogoAccion::paginaDisparo()
@@ -242,16 +190,10 @@ void DialogoAccion::mostrarActual()
             }
         }
         break;
-    case TipoAccion::Tecla: {
+    case TipoAccion::Tecla:
         pagina = PagTecla;
-        const QSignalBlocker b(tecla_);
-        tecla_->setCurrentIndex(qMax(1, tecla_->findData(int(accion_[2]))));
-        for (int i = 0; i < mods_.size(); ++i) {
-            const QSignalBlocker bm(mods_.at(i));
-            mods_.at(i)->setChecked(accion_[0] == 0x8f && (accion_[1] & modificadores().at(i).bit));
-        }
+        tecla_->poner(accion_[2], accion_[0] == 0x8f ? accion_[1] : 0);
         break;
-    }
     case TipoAccion::Disparo: {
         pagina = PagDisparo;
         const bool fija = accion_[0] == 0x92;
@@ -299,14 +241,9 @@ void DialogoAccion::recalcular()
             accion_ = desempaquetar(item->data(DATO_ACCION).toUInt());
         break;
     }
-    case PagTecla: {
-        quint8 bits = 0;
-        for (int i = 0; i < mods_.size(); ++i)
-            if (mods_.at(i)->isChecked())
-                bits |= modificadores().at(i).bit;
-        accion_ = accionTecla(quint8(tecla_->currentData().toInt()), bits);
+    case PagTecla:
+        accion_ = accionTecla(tecla_->hid(), tecla_->modificadoresElegidos());
         break;
-    }
     case PagDisparo:
         accion_ = accionDisparo(quint8(disparoQue_->currentData().toInt()), disparoVeces_->value(), disparoEspera_->value());
         break;

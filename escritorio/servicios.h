@@ -3,6 +3,7 @@
 #pragma once
 
 #include "canalhid.h"
+#include "mouse_compx.h"
 #include "mouse_m908.h"
 #include "teclado_evision.h"
 
@@ -22,7 +23,8 @@ struct Origen
     std::function<Conexion()> conexion;
     std::function<std::shared_ptr<CanalHid>(QString *error)> abrir;
 
-    static Origen real(quint16 vendedor, quint16 producto, quint16 pagina);
+    // El primero de «productos» que esté conectado
+    static Origen real(quint16 vendedor, const QList<quint16> &productos, quint16 pagina);
     static Origen simulado(std::shared_ptr<CanalHid> canal);
 };
 
@@ -74,6 +76,23 @@ signals:
     void leido(const m908::Config &config);
     void escrito(const m908::Config &config);
     void perfilEnUso(int perfil);
+};
+
+class ServicioMouseCompx : public Servicio
+{
+    Q_OBJECT
+
+public:
+    using Servicio::Servicio;
+    void leer();
+    void escribir(const compx::Config &nueva);
+    void pedirBateria();            // no cuenta como «ocupado» y, si el mouse duerme, no avisa nada
+
+signals:
+    void leido(const compx::Config &config);
+    void escrito(const compx::Config &config);
+    void escrituraCortada();        // falló con algo ya mandado: no se sabe cómo quedó el mouse (después llega «fallo»)
+    void bateria(const compx::Bateria &bateria);
 };
 
 class ServicioTeclado : public Servicio

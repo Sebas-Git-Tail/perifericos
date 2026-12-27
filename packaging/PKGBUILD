@@ -4,10 +4,11 @@
 #   cd packaging && makepkg -si
 
 pkgname=perifericos
-pkgver=0.2.0
+pkgver=0.3.0
 pkgrel=1
-pkgdesc="Configurar el mouse Redragon M908, las luces de los teclados Evision y los auriculares H510-PRO (Qt6/C++)"
+pkgdesc="Configurar los mouses Redragon M908 y M808-KS, las luces de los teclados Evision y los auriculares H510-PRO (Qt6/C++)"
 arch=('x86_64')
+url='https://github.com/Sebas-Git-Tail/perifericos'
 license=('GPL-3.0-only')
 
 depends=(

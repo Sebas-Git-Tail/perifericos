@@ -1,4 +1,4 @@
-// Periféricos: configurar el mouse Redragon M908, las luces de los teclados Evision y los auriculares H510-PRO.
+// Periféricos: configurar los mouses Redragon M908 y M808-KS, las luces de los teclados Evision y los auriculares H510-PRO.
 #include "Piezas.h"
 #include "Tema.h"
 #include "audio.h"
@@ -18,10 +18,34 @@
 
 namespace {
 
-int leerMouse()
+Origen m908Real() { return Origen::real(m908::VENDEDOR, {m908::PRODUCTO}, m908::PAGINA); }
+// Por cable primero: con el cable puesto, el receptor sigue enchufado pero el mouse no contesta por ahí
+Origen compxReal() { return Origen::real(compx::VENDEDOR, {compx::CABLE, compx::RECEPTOR}, compx::PAGINA); }
+Origen tecladoReal() { return Origen::real(evision::VENDEDOR, {evision::PRODUCTO}, evision::PAGINA); }
+
+int leerMouseCompx()
 {
     QString error;
-    const auto canal = Origen::real(m908::VENDEDOR, m908::PRODUCTO, m908::PAGINA).abrir(&error);
+    const auto canal = compxReal().abrir(&error);
+    if (canal) {
+        compx::Mouse mouse(*canal);
+        compx::Config config;
+        if (mouse.leer(config)) {
+            std::fputs(respaldo::aJson(config).constData(), stdout);
+            return 0;
+        }
+        error = mouse.error();
+    }
+    std::fprintf(stderr, "Mouse: %s\n", qPrintable(error));
+    return 1;
+}
+
+int leerMouse()
+{
+    if (m908Real().conexion() == Conexion::NoConectado && compxReal().conexion() != Conexion::NoConectado)
+        return leerMouseCompx();
+    QString error;
+    const auto canal = m908Real().abrir(&error);
     m908::Config config = m908::Config::deFabrica();
     if (canal) {
         m908::Mouse mouse(*canal);
@@ -38,7 +62,7 @@ int leerMouse()
 int leerTeclado()
 {
     QString error;
-    const auto canal = Origen::real(evision::VENDEDOR, evision::PRODUCTO, evision::PAGINA).abrir(&error);
+    const auto canal = tecladoReal().abrir(&error);
     if (canal) {
         evision::Teclado teclado(*canal);
         evision::Estado estado;
@@ -76,10 +100,10 @@ int main(int argc, char *argv[])
         app.installTranslator(&qtbase);
 
     QCommandLineParser opciones;
-    opciones.setApplicationDescription(QStringLiteral("Configurar el mouse Redragon M908, las luces de los teclados Evision y los auriculares H510-PRO."));
+    opciones.setApplicationDescription(QStringLiteral("Configurar los mouses Redragon M908 y M808-KS, las luces de los teclados Evision y los auriculares H510-PRO."));
     opciones.addHelpOption();
     opciones.addVersionOption();
-    const QCommandLineOption simular(QStringLiteral("simular"), QStringLiteral("Usar un mouse, un teclado y unos auriculares de mentira."));
+    const QCommandLineOption simular(QStringLiteral("simular"), QStringLiteral("Usar mouses, teclado y auriculares de mentira."));
     opciones.addOption(simular);
     opciones.addOption({QStringLiteral("leer-mouse"), QStringLiteral("Mostrar la configuración del mouse en JSON y salir.")});
     opciones.addOption({QStringLiteral("leer-teclado"), QStringLiteral("Mostrar la configuración del teclado en JSON y salir.")});
@@ -90,9 +114,9 @@ int main(int argc, char *argv[])
     QApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral("perifericos"), tema::icono(QStringLiteral("mouse"))));
 
     const bool falsos = opciones.isSet(simular);
-    VentanaPrincipal ventana(falsos ? Origen::simulado(std::make_shared<MouseSimulado>()) : Origen::real(m908::VENDEDOR, m908::PRODUCTO, m908::PAGINA),
-                             falsos ? Origen::simulado(std::make_shared<TecladoSimulado>())
-                                    : Origen::real(evision::VENDEDOR, evision::PRODUCTO, evision::PAGINA),
+    VentanaPrincipal ventana(falsos ? Origen::simulado(std::make_shared<MouseSimulado>()) : m908Real(),
+                             falsos ? Origen::simulado(std::make_shared<MouseCompxSimulado>()) : compxReal(),
+                             falsos ? Origen::simulado(std::make_shared<TecladoSimulado>()) : tecladoReal(),
                              falsos ? static_cast<Audio *>(new AudioSimulado) : new AudioPactl);
     tema::recordarVentana(&ventana);
     ventana.show();

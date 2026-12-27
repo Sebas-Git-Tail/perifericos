@@ -1,5 +1,6 @@
 #include "simulado.h"
 
+#include "mouse_compx.h"
 #include "mouse_m908.h"
 #include "teclado_evision.h"
 
@@ -38,6 +39,50 @@ QByteArray MouseSimulado::leerFeature(quint8 reporte, int largo)
                                                           char(cuantos), 0, char(0xfa), char(0xfa)}};
     const QByteArray r = cabecera + memoria.mid(direccion, cuantos);
     return r.leftJustified(largo, '\0', true);
+}
+
+MouseCompxSimulado::MouseCompxSimulado() : memoria(0x300, '\xff')
+{
+    const QByteArray fabrica = compx::Config::deFabrica().memoria();
+    memoria.replace(0, fabrica.size(), fabrica);
+}
+
+bool MouseCompxSimulado::ponerFeature(const QByteArray &d)
+{
+    const auto cerrar = [](QByteArray r) {
+        quint8 suma = 0x55;
+        for (char c : std::as_const(r))
+            suma = quint8(suma - quint8(c));
+        return r + char(suma);
+    };
+    if (d.size() != 17 || d.at(0) != 0x08 || cerrar(d.left(16)) != d)
+        return false;
+    if (dormido)
+        return true;                // el receptor lo acepta, pero nadie contesta
+    const int direccion = quint8(d.at(3)) << 8 | quint8(d.at(4)), largo = quint8(d.at(5));
+    QByteArray r = d.left(16);
+    r[0] = 0x09;
+    switch (quint8(d.at(1))) {
+    case 0x04:                      // batería: 40 %, sin cargar
+        r[5] = 2;
+        r[6] = 4;
+        break;
+    case 0x07:
+        escrituras << d;
+        if (direccion != noGuardarEn)
+            memoria.replace(direccion, largo, d.mid(6, largo));
+        if (dormirTras > 0 && --dormirTras == 0)
+            dormido = true;
+        break;
+    case 0x08: r.replace(6, largo, memoria.mid(direccion, largo)); break;
+    default: r[2] = 1;              // no lo conoce
+    }
+    cola << QByteArray::fromHex("0200000000000000");    // otro reporte de la misma interfaz, que hay que saltear
+    if (perder > 0)
+        --perder;
+    else
+        cola << cerrar(r);
+    return true;
 }
 
 TecladoSimulado::TecladoSimulado() : colores(evision::BYTES_COLORES, '\0')

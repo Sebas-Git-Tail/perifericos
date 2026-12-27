@@ -1,5 +1,10 @@
 # Novedades de Periféricos
 
+## 0.3.0 (27/12/2026)
+- Se suma el mouse inalámbrico Redragon M808-KS Storm Pro: luces, niveles de DPI con su color, frecuencia de respuesta
+  y qué hace cada uno de los 8 botones. También muestra cuánta batería le queda.
+- La página Mouse muestra sola el que esté conectado. Si están los dos, se elige arriba.
+
 ## 0.2.0 (27/12/2026)
 - Página nueva para los auriculares Redragon H510-PRO: muestra si están por cable, por el receptor o por Bluetooth, y
   maneja el volumen y la ganancia del micrófono.
