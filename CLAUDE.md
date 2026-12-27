@@ -26,8 +26,9 @@ build/escritorio/perifericos --simular
 
 ## Mouse M808-KS (Compx, inalámbrico)
 - `nucleo/mouse_compx.*`; la memoria es igual a la del M711 Pro (open-m711pro). Leído entero
-  el 27/12 por el receptor: estaba de fábrica (`Config::deFabrica`). **Nunca se escribió en el real**, que además no es de
-  Sebastián: hace falta el OK de quien lo usa.
+  el 27/12 por el receptor: estaba de fábrica (`Config::deFabrica`). El mismo día Sebastián aplicó
+  cambios desde la app en el real y quedaron guardados; no se probó cada ajuste. El mouse no es de él: para escribirle
+  hace falta el OK de quien lo usa.
 - `tests/tst_compx.cpp` compara las tramas con capturas del programa oficial. Se mandan solo los registros que cambian,
   con los tamaños de esas capturas, y se releen: el mouse contesta que sí también a lo que no guarda.
 - `Mouse::escribir` relee y valida antes de mandar (pueden haber cambiado el receptor), y manda primero el botón que queda

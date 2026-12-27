@@ -51,7 +51,7 @@ The interface is in Spanish.
 | Device | USB ID | Status |
 |---|---|---|
 | Redragon M908 Impact | `04d9:fc4d` | The frames match a capture of the official software, and what mouse_m908 sends for its example configuration, byte for byte. Reading and writing a macro tested on a real mouse; the rest of the writing, only against the captures |
-| Redragon M808-KS Storm Pro | `25a7:fa07` (receiver), `25a7:fa08` (cable) | Reading tested on a real mouse through the receiver. **Writing not yet tested on it**: its memory layout is the same as the M711 Pro's, and the frames match captures of the official software for that mouse, byte for byte |
+| Redragon M808-KS Storm Pro | `25a7:fa07` (receiver), `25a7:fa08` (cable) | Reading and applying changes tested on a real mouse, though not every setting one by one. Its memory layout is the same as the M711 Pro's, and the frames match captures of the official software for that mouse, byte for byte |
 | Evision 60 % keyboard (sold under several brands) | `320f:5000` | Reading tested on a real keyboard. **Writing not yet tested** |
 | Redragon H510-PRO headset | `040b:0897` | Volume, gain and microphone test, through the system's sound server. Battery, lights and 7.1 are not available: the headset does not report them over USB and its private HID channel is undocumented |
 
@@ -120,7 +120,7 @@ Not affiliated with Redragon or Evision. License: [GPL-3.0](LICENSE).
 | Dispositivo | USB | Estado |
 |---|---|---|
 | Redragon M908 Impact | `04d9:fc4d` | Manda lo mismo, byte por byte, que una captura del programa oficial y que mouse_m908 con su configuración de ejemplo. Con un mouse real se probó leer y guardar una macro; el resto de la escritura, solo contra las capturas |
-| Redragon M808-KS Storm Pro | `25a7:fa07` (receptor), `25a7:fa08` (cable) | Lectura probada con un mouse real, por el receptor. **Falta probar la escritura en él**: su memoria es igual a la del M711 Pro, y las tramas coinciden byte por byte con capturas del programa oficial para ese mouse |
+| Redragon M808-KS Storm Pro | `25a7:fa07` (receptor), `25a7:fa08` (cable) | Con un mouse real se probó leer y aplicar cambios, aunque no cada ajuste por separado. Su memoria es igual a la del M711 Pro, y las tramas coinciden byte por byte con capturas del programa oficial para ese mouse |
 | Teclado Evision de 60 % (se vende con varias marcas) | `320f:5000` | Lectura probada con un teclado real. **Falta probar la escritura** |
 | Auriculares Redragon H510-PRO | `040b:0897` | Volumen, ganancia y prueba del micrófono, con el sonido del sistema. Sin batería, luces ni 7.1: no los informan por USB, y su canal HID propio no está documentado |
 
