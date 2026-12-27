@@ -4,7 +4,7 @@
 #   cd packaging && makepkg -si
 
 pkgname=perifericos
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="Configurar el mouse Redragon M908 y las luces de los teclados Evision (Qt6/C++)"
 arch=('x86_64')

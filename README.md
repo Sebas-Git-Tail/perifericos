@@ -34,7 +34,7 @@ The interface is in Spanish.
 ### Supported hardware
 | Device | USB ID | Status |
 |---|---|---|
-| Redragon M908 Impact | `04d9:fc4d` | The frames match a capture of the official software, and what mouse_m908 sends for its example configuration, byte for byte. **Not yet tested on a real mouse** |
+| Redragon M908 Impact | `04d9:fc4d` | The frames match a capture of the official software, and what mouse_m908 sends for its example configuration, byte for byte. Reading tested on a real mouse. **Writing not yet tested** |
 | Evision 60 % keyboard (sold under several brands) | `320f:5000` | Reading tested on a real keyboard. **Writing not yet tested** |
 
 The app does not remap keyboard keys: another project warns that doing it on this family can damage the keyboard for good.
@@ -85,7 +85,7 @@ Not affiliated with Redragon or Evision. License: [GPL-3.0](LICENSE).
 ### Dispositivos
 | Dispositivo | USB | Estado |
 |---|---|---|
-| Redragon M908 Impact | `04d9:fc4d` | Manda lo mismo, byte por byte, que una captura del programa oficial y que mouse_m908 con su configuración de ejemplo. **Falta probarlo con un mouse real** |
+| Redragon M908 Impact | `04d9:fc4d` | Manda lo mismo, byte por byte, que una captura del programa oficial y que mouse_m908 con su configuración de ejemplo. Lectura probada con un mouse real. **Falta probar la escritura** |
 | Teclado Evision de 60 % (se vende con varias marcas) | `320f:5000` | Lectura probada con un teclado real. **Falta probar la escritura** |
 
 No reasigna las teclas del teclado: otro proyecto avisa que hacerlo en esta familia puede dañarlo para siempre.

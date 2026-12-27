@@ -24,6 +24,11 @@ build/escritorio/perifericos --simular
 - El `.qrc` de la app no se puede llamar `iconos.qrc`: choca con el de `comun/` y desaparecen los iconos comunes.
 - La versión está en `CMakeLists.txt` y en `packaging/PKGBUILD`, y tienen que coincidir.
 
+## Lo que se vio en el mouse real
+- Al leer contesta `[reporte] 08 [dirección] [largo] 00 fa fa [datos]`, con la dirección redondeada a par y `0x6000`
+  sumado; los datos son los de la dirección pedida. mouse_m908 no mira ese encabezado. `MouseSimulado` contesta igual.
+- Leerlo entero tarda unos 2 segundos.
+
 ## Lo que no se sabe del hardware
 - La espera de las macros va en unidades de 10 ms según los ejemplos de mouse_m908 (`MS_ESPERA`); no se midió. La del
   disparo no está documentada: no decir milisegundos ahí.

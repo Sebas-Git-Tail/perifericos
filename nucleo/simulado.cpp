@@ -33,7 +33,10 @@ QByteArray MouseSimulado::leerFeature(quint8 reporte, int largo)
         return {};
     const int direccion = quint8(pedido_.at(2)) | quint8(pedido_.at(3)) << 8;
     const int cuantos = quint8(pedido_.at(4));
-    QByteArray r = pedido_.left(8) + memoria.mid(direccion, cuantos);
+    // El encabezado, como el del mouse real
+    const QByteArray cabecera{std::initializer_list<char>{char(reporte), 0x08, char(direccion & 0xfe), char(direccion >> 8 | 0x60),
+                                                          char(cuantos), 0, char(0xfa), char(0xfa)}};
+    const QByteArray r = cabecera + memoria.mid(direccion, cuantos);
     return r.leftJustified(largo, '\0', true);
 }
 

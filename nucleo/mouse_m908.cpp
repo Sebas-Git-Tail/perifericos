@@ -289,8 +289,10 @@ QByteArray Mouse::leerMemoria(quint8 reporte, int direccion, int largo)
             error_ = canal_.error();
             return {};
         }
-        // Tiene que contestar justo eso: si la dirección no es la pedida, es una respuesta vieja
-        if (r.size() >= CABECERA + largo && r.at(0) == pedido.at(0) && r.mid(2, 3) == pedido.mid(2, 3))
+        // Contesta [reporte] 08 [dirección] [largo] 00 fa fa [datos]. La dirección vuelve redondeada a par y con 0x6000
+        // sumado, aunque los datos son los de la dirección pedida. Si no es esa, es una respuesta vieja
+        if (r.size() >= CABECERA + largo && r.at(0) == pedido.at(0) && int(quint8(r.at(4))) == largo
+            && ((quint8(r.at(2)) | quint8(r.at(3)) << 8) & 0x1ffe) == (direccion & 0x1ffe))
             return r.mid(CABECERA, largo);
     }
     error_ = QStringLiteral("El mouse contestó algo que no se entiende (dirección 0x%1).").arg(direccion, 4, 16, QLatin1Char('0'));
